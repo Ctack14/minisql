@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minisql"
+version = "0.1.0"
+description = "A small SQL query engine for CSV files (CS 4450 final project)"
+requires-python = ">=3.10"
+
+# Creates the `minisql` command, which runs main() in minisql/__main__.py
+[project.scripts]
+minisql = "minisql.__main__:main"
+
+# Explicitly name the project
+[tool.setuptools]
+packages = ["minisql"]

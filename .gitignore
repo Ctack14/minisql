@@ -1,0 +1,16 @@
+# Python clutter that regenerates
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Generated output I want to ignore
+docs/
+target/
+
+# Editor and OS clutter, different between my Windows and Mac machine
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
