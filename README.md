@@ -14,7 +14,7 @@ SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 5
 
 ## Status
 
-Project skeleton built for Python. 
+CSV loading and type inference done. Still no queries
 
 ## Setup
 
@@ -39,7 +39,7 @@ python -m pip install -e ./python pytest pdoc
 Once your environment is active, run the following:
 
 ```
-minisql                         # run the engine
+minisql data                    # run the engine
 pytest                          # run the Python unit tests
 pdoc minisql -o docs/python     # generate HTML docs from the docstrings
 ```
@@ -51,7 +51,20 @@ None yet
 
 ## Semantics decisions
 
-None yet
+- **Column types**: Columns get one type, inferred when the file loads. The check starts with INTEGER for every non-empty
+   cell being a whole number, REAL if every non-empty cell is a number, and TEXT otherwise. Python quirks like `1_000`,
+   `nan`, and `inf` all count as TEXT.
+- **Empty cells -> NULL**: This follows SQL's common convention. Comparisons with NULL is unknown, and WHERE only keeps
+   rows that evaluate to true, so NULLs become filtered out. 
+- **Names**: Names are case-insensitive. Tables are named after the file, lowercased. (e.g. `cocktails.csv` -> 
+   `cocktails`). 
+- **Whitespace**: Trimmed around column names and values. SQLite's CSV import keeps it, so the difference here must be
+   noted.
+- **Comparisons**: INTEGER and REAL compare numerically. TEXT compares by Unicode code point. This means it's 
+   case-sensitive and anything uppercase comes before lowercase. This matches SQLite.
+- **Number vs. text**: I chose to make this an error since it doesn't make sense in the context of this project.
+   SQLite has numbers always compare less than text, so the difference should be noted.
+
 
 ## Showcase queries
 

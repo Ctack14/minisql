@@ -1,0 +1,25 @@
+name,spirit,method,glass,abv,price,garnish
+Negroni,gin,stirred,rocks,24.0,14,orange peel
+Old Fashioned,bourbon,stirred,rocks,32.0,15,"orange twist, cherry"
+Manhattan,rye,stirred,coupe,27.0,15,brandied cherry
+Martini,gin,stirred,nick & nora,30.0,15,lemon twist
+Sazerac,rye,stirred,rocks,33.0,16,lemon peel
+Boulevardier,bourbon,stirred,rocks,25.0,15,orange twist
+Daiquiri,rum,shaken,coupe,15.5,12,
+Margarita,tequila,shaken,rocks,16.0,13,"salt rim, lime wheel"
+Whiskey Sour,bourbon,shaken,rocks,15.0,13,"angostura, cherry"
+Last Word,gin,shaken,coupe,22.0,16,
+Gimlet,gin,shaken,coupe,18.0,13,lime wheel
+Bee's Knees,gin,shaken,coupe,16.0,13,lemon twist
+Penicillin,scotch,shaken,rocks,18.5,16,candied ginger
+Pisco Sour,pisco,shaken,coupe,14.0,14,angostura drops
+Mai Tai,rum,shaken,rocks,19.0,15,"mint sprig, lime shell"
+Espresso Martini,vodka,shaken,coupe,17.0,15,coffee beans
+French 75,gin,shaken,flute,15.0,14,lemon twist
+Tom Collins,gin,built,collins,10.0,12,"lemon wheel, cherry"
+Gin & Tonic,gin,built,highball,9.5,10,lime wedge
+Mojito,rum,built,highball,12.5,12,mint sprig
+Moscow Mule,vodka,built,copper mug,10.0,11,lime wedge
+Dark 'n' Stormy,rum,built,highball,10.5,11,lime wedge
+Paloma,tequila,built,highball,10.0,12,grapefruit wedge
+Aperol Spritz,aperitivo,built,wine,8.5,11,orange slice
