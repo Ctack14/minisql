@@ -14,7 +14,8 @@ SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 5
 
 ## Status
 
-CSV loading and type inference done. Still no queries
+Lexer complete. Queries get split into tokens, use --trace to print them.
+Building the parser is the next step.
 
 ## Setup
 
@@ -40,7 +41,7 @@ Once your environment is active, run the following:
 
 ```
 minisql data                    # run the engine
-pytest                          # run the Python unit tests
+python -m pytest                # run the Python unit tests
 pdoc minisql -o docs/python     # generate HTML docs from the docstrings
 ```
 
@@ -64,6 +65,10 @@ None yet
    case-sensitive and anything uppercase comes before lowercase. This matches SQLite.
 - **Number vs. text**: I chose to make this an error since it doesn't make sense in the context of this project.
    SQLite has numbers always compare less than text, so the difference should be noted.
+- **Strings and names**: `'single quotes'` will be interpreted as a text value, while `"double quotes"` are column names.
+   This is necessary because some headers have spaces. Using two single quotes `'it''s'` will tokenize as `it's`.
+- **Not Equal**: Supports both `!=` and `<>`.
+
 
 
 ## Showcase queries

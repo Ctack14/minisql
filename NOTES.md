@@ -53,3 +53,44 @@ between types. Handles NULL values as well.
 
 **Hours:**
 - About 5 hours working time
+
+---
+
+## 2026-11-19: Lexer
+
+**Built:** 
+- `lexer.py`: Takes a query in text form and converts it into tokens. Tokens have explicit types: Keywords, names, 
+   numbers, strings, symbols, EOF. An EOF token sits on the end.
+- `error_at` (in `errors.py`): Displays a query that has an issue, and puts a caret under the position of the problem.
+- `-q` and `--trace` as command line arguments: The tracing prints to stderr to keep stdout clean for results.
+- Light testing for lexer errors and token types.
+
+**Python Advantages:**
+- Slicing past the end of a string is protected behavior, it just returns what's there. I didn't need to implement any 
+  bounds check.
+- Using a dict from the symbol text to the token kind allows for one line lookup of symbols. Adding `<>` was only one entry.
+- Using `auto()` from `Enum` with `@dataclass` provided token types and a token object with very minimal boilerplate.
+- `repr()` allowed for easy tracing. Text becomes `'67'` while numbers become `67`, pretty useful for telling them apart.
+
+**Python Disadvantages:**
+- `"" in "+-"` evaluates to True. What the hell? My check to test if we were past the end would have matched every string
+  check. Using a set solved this.
+- `str.isdigit()` and `isalpha()` both accept a wide range of alphabets, so I had to explicitly state ASCII sets.
+- Nothing stops typos for the types of tokens until runtime. Tests can catch it with added developer time.
+
+**Imperative vs. functional:**
+- The lexer is just one object with a position that moves. Every `_read_` method mutates `self.pos` and appends something
+  to `self.tokens`. The shared state needs to be correct for methods to work properly, but it was pretty easy to write.
+
+**Bugs:** 
+- I was getting the `Token` field confused when I originally named it `type` instead of `kind`. I made the change 
+  because python has a `type()` function, and it just seemed to make more sense, but I had already started using `token.kind`
+  `--trace` was crashing as a result since I tried to access the `.kind` attribute. Easy fix
+- I developed from my mac this step, and the `pytest` terminal command was running pytest from a separate python install,
+  not the venv. This gave me a `No module named 'minisql'` even though the venv was active and the package was installed.
+  Running `python -m pytest` fixed this issue and used the venv's python.
+- With `_DIGITS` as a string instead of a set, `"" in "0123456789"` returns True. A set must be used here since `_peek()`
+  returns `""` at the end of the query.
+
+**Hours:**
+- 9 hours (some off and on while at work)
