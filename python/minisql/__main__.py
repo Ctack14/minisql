@@ -7,6 +7,8 @@ import time
 from minisql.csv_loader import load_tables
 from minisql.errors import MiniSQLError
 from minisql.lexer import tokenize
+from minisql.parser import parse
+from minisql.syntax import format_expr
 
 def build_parser():
     """Describe command-line arguments"""
@@ -39,6 +41,11 @@ def main(argv=None):
         if args.trace:
             _trace_heading("tokens", len(tokens), started)
             _trace_tokens(tokens)
+        started = time.perf_counter()
+        select = parse(tokens, args.query)
+        if args.trace:
+            _trace_heading("syntax tree", "1 query", started)
+            _trace_tree(select)
 
     except MiniSQLError as error:
         # Keep problems from the user's files as a one-line message not a full traceback.
@@ -66,6 +73,22 @@ def _trace_tokens(tokens):
     for token in tokens:
         value = "" if token.value is None else repr(token.value)
         print(f"   {token.position:>4}  {token.kind.name:<10} {value}", file=sys.stderr)
+
+def _trace_tree(select):
+    """Print one clause of the parsed query per line. Expression grouping is shown through parentheses"""
+    if select.columns is None:
+        columns = "*"
+    else:
+        columns = ", ".join(format_expr(col) for col in select.columns)
+    print(f"  SELECT   {columns}", file=sys.stderr)
+    print(f"  FROM     {select.table}", file=sys.stderr)
+    if select.where is not None:
+        print(f"  WHERE    {format_expr(select.where)}", file=sys.stderr)
+    if select.order_by is not None:
+        direction = "DESC" if select.order_by.descending else "ASC"
+        print(f"  ORDER BY {select.order_by.column.name} {direction}", file=sys.stderr)
+    if select.limit is not None:
+        print(f"  LIMIT    {select.limit}", file=sys.stderr)
 
 if __name__ == "__main__":
     sys.exit(main())

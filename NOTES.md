@@ -94,3 +94,55 @@ between types. Handles NULL values as well.
 
 **Hours:**
 - 9 hours (some off and on while at work)
+
+---
+
+## 2026-11-24: Parser
+
+**Built:** 
+- `syntax.py`: Dataclasses with the node types for the syntax tree. Every expression is covered by `Literal`, `Column`,
+  `Unary`, and `Binary`. The sort column is held by `OrderBy`, which also keeps track of the direction. The whole query 
+  is held by a `Select`. `format_expr` shows the grouping of operators using parentheses.
+- `parser.py`: The actual parser. It has one method for each grammar rule, and follows a recursive-descent structure. 
+  Checks token order and builds a `Select` from them. Precedence of operators is organized by having methods call each 
+  other in the correct precedence order. There's no precedence table or anything.
+- `--trace` now prints one clause of the syntax tree per line.
+
+
+**Python Advantages:**
+- `@dataclass` gave each node in `syntax.py` a constructor, `==` and repr for free. `print(select)` prints the entire 
+  tree; I didn't need any extra code.
+- Grammar rules were easy to put into a single short method. Using the `_match` and `_expect` helper functions made 
+  things very intuitive
+- Raising exceptions from deep within recursion just jumps straight to `main` without needing checks in between.
+- I was able to use the same dictionary trick as I did for the lexer: operator token -> text in the tree. The executor 
+  will only have to handle "!=" since `<>` and `!=` both become that one text string.
+
+
+**Python Disadvantages:**
+- Spelling errors on method or attribute names fail when and only when that line actually runs. I had quite a few typos
+  (many were just missing an underscore) and Python accepted them until it ran.
+- Type hints aren't enforced. I can write `columns: list | None`, but it's basically documentation. It could still hold 
+  the wrong thing.
+
+
+**Imperative vs. functional:**
+- I was able to use the same structure as the lexer where I manage one object. The object holds a position that moves 
+  forward. The imperative approach has each method return a tree node and consume tokens. The order of calls matters. By
+  working out what order the calls need to be in and following that order closely, the parser became pretty easy to 
+  write. If you're trying to understand a method, you have to be aware of `self.position` and know where it is when the 
+  method is called.
+- `while` loops were a great tool for building left grouping trees. I'd just reassign `left` with each pass. For example
+  `a - b - c` becomes `(a - b) - c` with two passes. 
+
+**Bugs:** 
+- Missing underscores in `self._not_expr()` and `self._product()`
+- Naming mismatch: I have a lot of names to keep in my head, and there were a few places that I typed `.op` instead of 
+  `.operator`, and other similar typos.
+- I skipped parser tests due to time constraints, and a consequence of that was not catching the `not_expr` typo. For a 
+  language that doesn't check much before runtime, these tests can be valuable.
+
+
+**Hours:**
+- 10 hours
+

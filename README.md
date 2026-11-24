@@ -14,8 +14,8 @@ SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 5
 
 ## Status
 
-Lexer complete. Queries get split into tokens, use --trace to print them.
-Building the parser is the next step.
+Parser complete. The tokens from the query are built into a syntax tree. `--trace` shows how tokens are grouped using 
+parentheses. Executor up next
 
 ## Setup
 
@@ -48,7 +48,22 @@ pdoc minisql -o docs/python     # generate HTML docs from the docstrings
 
 ## Supported SQL
 
-None yet
+The parser now accepts the following:
+
+```
+SELECT * | expression, expression, ...
+FROM table
+[WHERE condition]
+[ORDER BY column [ASC | DESC]]
+[LIMIT whole_number]
+[;]
+```
+
+- Comparisons: `=`, `!=` / `<>`, `<`, `<=`, `>`, `>=`
+- Logic: `AND`, `OR`, `NOT`
+- Arithmetic: `+`, `-`, `*`, `/`, and unary minus
+- Parentheses for grouping precedence
+- Keywords in any case (`select`, `SELECT`, `SeLeCt`)
 
 ## Semantics decisions
 
@@ -68,7 +83,10 @@ None yet
 - **Strings and names**: `'single quotes'` will be interpreted as a text value, while `"double quotes"` are column names.
    This is necessary because some headers have spaces. Using two single quotes `'it''s'` will tokenize as `it's`.
 - **Not Equal**: Supports both `!=` and `<>`.
-
+- **Operator Precedence**: Follows SQL operator precedence from loosest to tightest. This is handled by methods calling
+  each other, not a precedence table.
+- **Chaining comparisons**: Chained comparisons are not supported, so `a < b < c` raises an error. 
+- **Quoted names**: Columns that are named after a keyword such as `order` must be double-quoted: `"order"`.
 
 
 ## Showcase queries
