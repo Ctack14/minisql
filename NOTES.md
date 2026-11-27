@@ -97,7 +97,7 @@ between types. Handles NULL values as well.
 
 ---
 
-## 2026-11-24: Parser
+## 2026-11-27: Executor + Printer
 
 **Built:** 
 - `syntax.py`: Dataclasses with the node types for the syntax tree. Every expression is covered by `Literal`, `Column`,
@@ -146,3 +146,31 @@ between types. Handles NULL values as well.
 **Hours:**
 - 10 hours
 
+---
+
+## 2026-11-24: Parser
+
+**Built:** 
+- `executor.py` to scan, filter, sort, limit, and project results. Column names are handled before any rows.
+- `printer.py` to build aligned tables for printing and to support the `--csv` option.
+- `values.py` updated to include `arithmetic` and `negate`.
+
+**Python Advantages:**
+- Using `sorted()` with the key sorted on any column groups NULLS first with only one line
+- Exiting early with LIMIT was easy, I just needed to use `break` in a loop.
+- the `csv` module helped with handling cells containing commas
+
+**Python Disadvantages:**
+- `bool` is a subclass of `int`. This meant type checks had to test for bool first
+- `//` rounds down, not towards zero. This differed from what's expected of SQL so I had to handle integer division
+- 
+
+
+**Imperative vs. functional:**
+- `execute` just reassigns `rows` after each stage. This makes it easy to read and time
+- Using an early stop means the filter has to be aware of LIMIT which makes stages not totally independent
+- Name resolution uses in place edits to the parser's tree
+
+
+**Hours:**
+- ~ 5 hours

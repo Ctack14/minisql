@@ -9,6 +9,8 @@ from minisql.errors import MiniSQLError
 from minisql.lexer import tokenize
 from minisql.parser import parse
 from minisql.syntax import format_expr
+from minisql.executor import execute
+from minisql.printer import format_table, print_csv, print_table
 
 def build_parser():
     """Describe command-line arguments"""
@@ -19,6 +21,7 @@ def build_parser():
     parser.add_argument("data_dir", help="folder of .csv files. Each file becomes a table")
     parser.add_argument("-q", "--query", help="SQL query to run. If missing, list the tables")
     parser.add_argument("--trace", action="store_true", help="Prints the output and timing to stderr for each stage.")
+    parser.add_argument("--csv", action="store_true", help="Print results as a CSV")
     return parser
 
 def main(argv=None):
@@ -47,6 +50,12 @@ def main(argv=None):
             _trace_heading("syntax tree", "1 query", started)
             _trace_tree(select)
 
+        on_stage = _trace_stage if args.trace else None
+        result = execute(select, tables, args.query, on_stage)
+        if args.csv:
+            print_csv(result, sys.stdout)
+        else:
+            print_table(result, sys.stdout)
     except MiniSQLError as error:
         # Keep problems from the user's files as a one-line message not a full traceback.
         print(f"minisql error: {error}", file=sys.stderr)
@@ -89,6 +98,18 @@ def _trace_tree(select):
         print(f"  ORDER BY {select.order_by.column.name} {direction}", file=sys.stderr)
     if select.limit is not None:
         print(f"  LIMIT    {select.limit}", file=sys.stderr)
+
+def _trace_stage(stage, columns, rows, started, note):
+    """Prints details from one stage of the executor. Includes the row count and time as well as the first few rows."""
+    count = len(rows)
+    _trace_heading(stage, f"{count} row{'' if count == 1 else 's'}", started)
+    if note is not None:
+        print(f"  {note}", file=sys.stderr)
+    for line in format_table(columns, rows[:5]): # First 5 lines to get a basic picture
+        print (f"  {line}", file=sys.stderr)
+    if count > 5:
+        print(f"  ... {count - 5} more", file=sys.stderr)
+
 
 if __name__ == "__main__":
     sys.exit(main())

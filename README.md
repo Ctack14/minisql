@@ -14,8 +14,9 @@ SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 5
 
 ## Status
 
-Parser complete. The tokens from the query are built into a syntax tree. `--trace` shows how tokens are grouped using 
-parentheses. Executor up next
+Completed the python build. More test files would be preferable due to the nature of the Python language. Queries run 
+completely, and using a `--csv` argument we can get results as a csv. This will make comparisons with SML much easier.
+Next up is building the SML version
 
 ## Setup
 
@@ -48,7 +49,7 @@ pdoc minisql -o docs/python     # generate HTML docs from the docstrings
 
 ## Supported SQL
 
-The parser now accepts the following:
+MiniSQL runs the following against a real csv:
 
 ```
 SELECT * | expression, expression, ...
@@ -87,8 +88,13 @@ FROM table
   each other, not a precedence table.
 - **Chaining comparisons**: Chained comparisons are not supported, so `a < b < c` raises an error. 
 - **Quoted names**: Columns that are named after a keyword such as `order` must be double-quoted: `"order"`.
-
+- **NULL with AND/OR**: false AND unknown -> false, true OR unknown -> true, anything else with unknown -> unknown
+- **Conditions have to be true or false**: This flags `WHERE price` and similar queries as an error
+- **Division**: INTEGER division rounds towards zero like SQLite (e.g. `-7 / 2` = `-3`). Dividing by 0 -> NULL.
+- 
 
 ## Showcase queries
 
-None yet
+- `SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 3`: showcase the whole pipeline
+- `SELECT name, garnish FROM cocktails ORDER BY garnish LIMIT 3`: NULL sorting handled by appearing first
+- `SELECT name FROM cocktails WHERE method = 'shaken' LIMIT 2 --trace`: Show full trace and early stop on low limit

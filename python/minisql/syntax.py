@@ -23,6 +23,8 @@ class Column:
     """The name of the column"""
     position: int
     """Holds where the name starts in the query so it can be pointed to later"""
+    index: int | None = None
+    """The position of the column in each row. Left blank (None) by the parser and gets filled in by the executor"""
 
 @dataclass
 class Unary:

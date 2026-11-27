@@ -102,3 +102,32 @@ def compare(op, left, right):
     if isinstance(left, str) != isinstance(right, str):
         raise MiniSQLError(f"Cannot compare {type_name(left)} and {type_name(right)}")
     return _COMPARISONS[op](left, right)
+
+def arithmetic(op, left, right):
+    """Apply basic arithmetic operators. Null anywhere gives a Null result, TEXT raises an error.
+
+    Two integers give an integer result, `/` rounds towards 0 like SQLite"""
+    if left is None or right is None:
+        return None
+    if isinstance(left, str) or isinstance(right, str):
+        raise MiniSQLError(f"Cannot use {op} on {type_name(left)} and {type_name(right)}")
+    if op == "+":
+        return left + right
+    if op == "-":
+        return left - right
+    if op == "*":
+        return left * right
+    if right == 0:
+        return None # Divide by 0
+    if isinstance(left, int) and isinstance(right, int):    # Keep the sign separate from the result for SQL integer division
+        quotient = abs(left) // abs(right)
+        return quotient if (left < 0) == (right < 0) else -quotient
+    return left / right
+
+def negate(value):
+    """Apply a unary negation. NULL still gives NULL, and TEXT still raises an error."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        raise MiniSQLError(f"Cannot negate {type_name(value)}")
+    return -value
