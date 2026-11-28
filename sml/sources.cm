@@ -1,0 +1,7 @@
+(* All the files in MiniSQL. CM figures order from what each file uses. *)
+Group is
+    $/basis.cm
+    errors.sml
+    values.sml
+    csv_loader.sml
+    lexer.sml

@@ -97,7 +97,7 @@ between types. Handles NULL values as well.
 
 ---
 
-## 2026-11-27: Executor + Printer
+## 2026-11-24: Parser
 
 **Built:** 
 - `syntax.py`: Dataclasses with the node types for the syntax tree. Every expression is covered by `Literal`, `Column`,
@@ -148,7 +148,8 @@ between types. Handles NULL values as well.
 
 ---
 
-## 2026-11-24: Parser
+## 2026-11-27: Executor + Printer
+
 
 **Built:** 
 - `executor.py` to scan, filter, sort, limit, and project results. Column names are handled before any rows.
@@ -163,7 +164,6 @@ between types. Handles NULL values as well.
 **Python Disadvantages:**
 - `bool` is a subclass of `int`. This meant type checks had to test for bool first
 - `//` rounds down, not towards zero. This differed from what's expected of SQL so I had to handle integer division
-- 
 
 
 **Imperative vs. functional:**
@@ -174,3 +174,43 @@ between types. Handles NULL values as well.
 
 **Hours:**
 - ~ 5 hours
+
+---
+
+## 2026-11-28: SML Values, Loader, and Lexer
+
+**Built:** 
+- `values.sml`: Contains the value datatype, converters, comparison operators, and an explicit regex
+- `errors.sml`: Custom error raising, similar to the python build.
+- `csv_loader.sml`: Splits cells apart. It's aware of quotes and how to handle them. It builds tables of vectors.
+- `lexer.sml`: Uses pattern matching to get tokens from the query text.
+- The project uses CM to build.
+
+
+**SML Advantages:**
+- `datatype value` enforces the four value types possible at compile time. SML checks that all cases handle NULL. In python, tests would be required to identify a fifth type of value trying to sneak in.
+- Two-charater symbols are easy to grab with pattern matching.
+- `converterFor` just returns the conversion function needed, keeping things modular.
+
+
+**SML Disadvantages:**
+- No built-in SML library for dealing with CSV files. I had to take the time to write a splitter function
+- Third party libraries may exist for regular expressions, but none are built in. My number rule is enforced by hand written checks.
+- Getting used to building lists backwards and reversing them took a while. Added developer time
+- REPL prints exception names, not the message
+
+
+**Imperative vs. functional:**
+- There aren't any loops in SML. I tried not to fight the language, but there were times where it made sense to have something similar to a loop. I used recursive functions with a parameter tracking progress
+- Nothing is changed in place, each step builds entirely new data. Even using `trim` only creates a view (like with `Substring`) and `Substring.string` copies it out as a new string.
+- No moving position in the lexer, functions just operate on what they're given. Calls consume some of the characters and then the next call gets the characters left over.
+
+**Bugs:** 
+- I don't usually use VS code (switched to it for SML) and I didn't realize files had to be saved so I got the no module exports error
+- In the CSV loader I had strings ("\"" and ".") instead of character literals (#"\"" and #"."). Strings and Chars can't be compared without extra work
+- In my the `csv_loader.sml` I tried using the file name as the returned name for `load_table`. This included the extension which wouldn't let `FROM cocktails` find the file. I had to separate the file name from the extension.
+- I had typed "None" instead of "NONE" and it compiled anyway! SML treated it as a variable, and because of this the `SOME` would never run. It did give a warning that the match was redundant which is how I found it.
+
+
+**Hours:**
+- 11 hours

@@ -1,0 +1,3 @@
+version = 1
+[workspace]
+root = "sml/sources.cm"

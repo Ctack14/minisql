@@ -14,9 +14,8 @@ SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 5
 
 ## Status
 
-Completed the python build. More test files would be preferable due to the nature of the Python language. Queries run 
-completely, and using a `--csv` argument we can get results as a csv. This will make comparisons with SML much easier.
-Next up is building the SML version
+Python build complete.
+SML build: values datatype, CSV loader, and the Lexer are complete. next up is the parser, executor, and command line tools.
 
 ## Setup
 
@@ -45,6 +44,15 @@ minisql data                    # run the engine
 python -m pytest                # run the Python unit tests
 pdoc minisql -o docs/python     # generate HTML docs from the docstrings
 ```
+
+### SML version:
+Requires SML/NJ. Run this from the repo root:
+
+```
+sml
+- CM.make "sml/sources.cm";
+```
+Install the Millet VSCode extension for editor support. `millet.toml` points it to the sources.
 
 
 ## Supported SQL
@@ -91,7 +99,6 @@ FROM table
 - **NULL with AND/OR**: false AND unknown -> false, true OR unknown -> true, anything else with unknown -> unknown
 - **Conditions have to be true or false**: This flags `WHERE price` and similar queries as an error
 - **Division**: INTEGER division rounds towards zero like SQLite (e.g. `-7 / 2` = `-3`). Dividing by 0 -> NULL.
-- 
 
 ## Showcase queries
 
