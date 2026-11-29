@@ -15,7 +15,8 @@ SELECT name, abv FROM cocktails WHERE spirit = 'gin' ORDER BY abv DESC LIMIT 5
 ## Status
 
 Python build complete.
-SML build: values datatype, CSV loader, and the Lexer are complete. next up is the parser, executor, and command line tools.
+SML build: values datatype, CSV loader, Lexer, and Parser are complete.
+Next up is the executor and command line.
 
 ## Setup
 
@@ -74,6 +75,8 @@ FROM table
 - Parentheses for grouping precedence
 - Keywords in any case (`select`, `SELECT`, `SeLeCt`)
 
+The SML build only does column names for SELECT, no arithmetic. More details on what was dropped for SML in `NOTES.md`.
+
 ## Semantics decisions
 
 - **Column types**: Columns get one type, inferred when the file loads. The check starts with INTEGER for every non-empty
@@ -94,11 +97,12 @@ FROM table
 - **Not Equal**: Supports both `!=` and `<>`.
 - **Operator Precedence**: Follows SQL operator precedence from loosest to tightest. This is handled by methods calling
   each other, not a precedence table.
-- **Chaining comparisons**: Chained comparisons are not supported, so `a < b < c` raises an error. 
+- **Chaining comparisons**: Chained comparisons are not supported, so `a < b < c` raises an error in both Python and SML.
 - **Quoted names**: Columns that are named after a keyword such as `order` must be double-quoted: `"order"`.
 - **NULL with AND/OR**: false AND unknown -> false, true OR unknown -> true, anything else with unknown -> unknown
-- **Conditions have to be true or false**: This flags `WHERE price` and similar queries as an error
+- **Conditions have to be true or false**: This flags `WHERE price` and similar queries as an error. Python catches this in the executor when rows are checked; SML catches it earlier in the parser since the syntax tree keeps conditions and values as separate types. A bare value thus can't be put in a WHERE clause, and it's enforced by the compiler.
 - **Division**: INTEGER division rounds towards zero like SQLite (e.g. `-7 / 2` = `-3`). Dividing by 0 -> NULL.
+
 
 ## Showcase queries
 

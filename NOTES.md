@@ -214,3 +214,43 @@ between types. Handles NULL values as well.
 
 **Hours:**
 - 11 hours
+
+
+---
+
+
+## 2026-11-29: Parser
+
+**Built:** 
+- `syntax.sml`: Builds the datatypes for the syntax tree. It contains: `operand` (literal value or column), `comparison`, and `cond` (comparisons through AND, OR, or NOT). The whole query is contained in a `select` record composed of these parts. Values and conditions are kept separate unlike `syntax.py` which keeps everything as one kind of expression
+- `parser.sml`: It has the same layers as `parser.py`. Uses recursive descent to go from loosest -> tightest binding (OR -> AND -> NOT -> comparisons). All functions return the section that it parsed as well as the remaining tokens. The remaining tokens are passed to the next function until the EOF is reached. Error messages are the same as `parser.py` but the caret was dropped.
+
+
+**SML Advantages:**
+- `WHERE price` can be easily caught by the parser instead of having to handle it at the executor. Since a `cond` can't contain a plain value, a tree with one can't be built.
+- Pattern matching was actually super useful. It replaced the python functions: `_peek`, `_match`, and `_expect`. The entire ORDER BY turned into six lines of code including error cases.
+- `:>` hides the helper functions with a signature. It's enforced by the compiler unlike python, in which `_...` is just a convention.
+- Typos failing at runtime in python are compile errors in SML. With Millet installed, it becomes easy to find these before getting to deep. (For example I had square brackets instead of parentheses in `expected` and when I saved the file I caught it immediately.)
+
+
+**SML Disadvantages:**
+- Since Tokens can hold things like `NUMBER`, which could hold a `real`, we can't use `=` to compare tokens. Every check required pattern matching.
+- The token list had to be passed around by hand through functions. This opens room for developer error. In a situation like the manager `parse` function, it may be easy to pass the wrong list somewhere (rest3 instead of rest4). It would still compile since both are a `Token list`.
+- Adding the caret like I had in the Python error handling is expensive in SML. Same with any other shared state. In Python I could just read the `self.position`, but in SML I'd have to pass a position to the input and output of every function as the token list traveled around.
+
+
+**Imperative vs. functional:**
+- In `parser.py` I was able to use `self.position` to move through tokens. In SML the functions return the tokens they didn't use, and `parse` manages where the remaining tokens go next.
+- Passing the leftover tokens in this way is cheap in SML since no copy is made to pass the tail of a list.
+- The `while` loops in python used to build left-grouped trees turn into recursive `loop` helpers in SML. These helpers pass `left` forward instead of reassigning.
+
+**Bugs:** 
+- In the parser, declaring `parseOr`, `parseAnd` etc. all with their own `fun` declaration wouldn't compile. Since they call each other, I had to switch to using `and` so they could see each other.
+- Many many typos and syntax errors.
+- I often forgot to add the remaining `tokens` or `rest` to the return value of a function. 
+- When using a `case` inside a function definition with multiple branches, the `case` needs to be enclosed in parentheses or it will interpret the `|...` as another case arm. I didn't initially realize this in `parsePrimary` and got a confusing error message: 
+`Error: syntax error: replacing  EQUALOP with  DARROW`. Wrapping in parentheses fixes this.
+- In `parseColumns` I didn't wrap the returned `names` in `SOME`, which gave me a result type mismatch. Since the first clause returned NONE, every clause needs to return an option.
+
+**Hours:**
+- ~11 hours
