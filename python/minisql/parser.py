@@ -5,6 +5,7 @@ The parser is responsible for enforcing the grammar of a query. It makes sure th
 can understand by building a `minisql.syntax.Select`.
 It only checks shape, the executor will compare it to the actual data to see if it makes sense.
 """
+__all__ = ["_Parser", "parse"]
 
 from minisql.errors import error_at
 from minisql.lexer import TokenType

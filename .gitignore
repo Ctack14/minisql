@@ -6,7 +6,6 @@ __pycache__/
 .pytest_cache/
 
 # Generated output I want to ignore
-docs/
 target/
 
 # Editor and OS clutter, different between my Windows and Mac machine

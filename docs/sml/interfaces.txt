@@ -1,0 +1,88 @@
+opening Parser
+  val parse : Lexer.Token list -> Syntax.select
+  val parseSql : string -> Syntax.select
+structure Syntax : sig
+  datatype operand = Col of string | Lit of Values.value
+  datatype comparison = Eq | Ge | Gt | Le | Lt | Ne
+  datatype cond
+    = And of cond * cond
+    | Cmp of comparison * operand * operand
+    | Not of cond
+    | Or of cond * cond
+  type select =
+    {columns:string list option, limit:int option,
+      orderBy:(string * bool) option, table:string, whereClause:cond option}
+end
+structure Lexer : sig
+  datatype Token
+    = AND
+    | ASC
+    | BY
+    | COMMA
+    | DESC
+    | EOF
+    | EQ
+    | FROM
+    | GE
+    | GT
+    | IDENT of string
+    | LE
+    | LIMIT
+    | LPAREN
+    | LT
+    | NE
+    | NOT
+    | NUMBER of Values.value
+    | OR
+    | ORDER
+    | RPAREN
+    | SELECT
+    | SEMICOLON
+    | STAR
+    | STRING of string
+    | WHERE
+  val keyword : string -> Token
+  val isWordChar : char -> bool
+  val isNumberChar : char -> bool
+  val span : ('a -> bool) -> 'a list -> 'a list * 'a list
+  val number : string -> Values.value
+  val readQuoted : char -> char list -> string * char list
+  val lex : char list * Token list -> Token list
+  val tokenize : string -> Token list
+end
+structure Values : sig
+  datatype value = INTEGER of int | NULL | REAL of real | TEXT of string
+  val typeName : value -> string
+  val digitsOrEmpty : CharVector.vector -> bool
+  val allDigits : string -> bool
+  val dropSign : string -> string
+  val isInteger : string -> bool
+  val isMantissa : string -> bool
+  val isReal : string -> bool
+  val toInteger : string -> value
+  val toReal : string -> value
+  val toText : string -> value
+  val convertCells : string list -> string -> value
+  val order : value * value -> order option
+  val minus : string -> string
+  val show : value -> string
+end
+structure CSVLoader : sig
+  type table =
+    {columns:string list, name:string, rows:Values.value vector list}
+  val trim : string -> string
+  val splitLine : string -> string list
+  val readLines : string -> string list
+  val loadTable :
+      string
+       -> {columns:string list, name:string, rows:Values.value vector list}
+  val csvFiles : string -> string list
+  val loadTables :
+      string
+       -> {columns:string list, name:string, rows:Values.value vector list} 
+         list
+end
+structure Errors : sig
+  exception MiniSQLError of string
+end
+- 
